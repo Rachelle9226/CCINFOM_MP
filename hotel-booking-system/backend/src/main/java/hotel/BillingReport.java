@@ -36,6 +36,10 @@ public class BillingReport {
             for (Map<String, Object> record : records) {
                 String date = record.get("date_issued").toString();
                 Object fee = record.get("incidental_fees");
+                if (Integer.parseInt(date.substring(5, 7)) == month && fee != null) {
+                    monthTotal = monthTotal.add(new BigDecimal(fee.toString()));
+                    monthCount++;
+                }
             }
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("month", month);
@@ -47,5 +51,10 @@ public class BillingReport {
             total = total.add(monthTotal);
             count += monthCount;
         }
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("applicable_bill_count", count);
+        summary.put("overall_average_incidental", count == 0 ? null : total.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP));
+        summary.put("null_policy", "Averages use the bill issue date and include zero incidental fees.");
+        return Map.of("summary", summary, "monthly", monthly, "records", records);
     }
 }
