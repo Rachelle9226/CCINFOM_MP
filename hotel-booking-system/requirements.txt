@@ -1,0 +1,14 @@
+Node.js 20.19+ (20.x) or 22.12+
+npm
+JDK 25+
+Apache Maven
+MySQL Server
+chart.js ^4.6.2
+vite ^8.3.0
+typescript ^7.0.2
+com.mysql:mysql-connector-j:9.5.0
+com.fasterxml.jackson.core:jackson-databind:2.21.9
+org.junit.jupiter:junit-jupiter:5.14.1
+com.h2database:h2:2.3.232
+org.apache.maven.plugins:maven-compiler-plugin:3.14.1
+org.apache.maven.plugins:maven-surefire-plugin:3.5.4
