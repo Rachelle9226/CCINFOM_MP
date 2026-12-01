@@ -1,10 +1,18 @@
-
-
 import Chart from 'chart.js/auto';
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 let activeReportChart = null;
@@ -132,6 +140,15 @@ function renderReportShell(title, paramsText, stats, noteText, isEmpty) {
 
 function renderChart(config) {
   destroyActiveChart();
+  Chart.defaults.font.family = 'Arial, sans-serif';
+  Chart.defaults.color = '#555';
+  const colors = ['#795526', '#b38a4c', '#d9bd82'];
+  config.data.datasets.forEach((dataset) => {
+    dataset.backgroundColor = currentSelectedReport === 'booking-record'
+      ? config.data.labels.map((_, index) => colors[index % colors.length])
+      : colors[0];
+    dataset.borderColor = colors[0];
+  });
   const canvas = document.getElementById('report-chart');
   const ctx = canvas.getContext('2d');
   activeReportChart = new Chart(ctx, config);
@@ -192,7 +209,10 @@ export async function generateRoomInventoryReport(event) {
       'Room Inventory Report',
       `Room Type: ${roomType} | Period: ${monthLabel} ${year}`,
       [
-        { label: 'Number of Registered Guests (Distinct)', value: data.summary.distinct_registered_guests },
+        {
+          label: 'Number of Registered Guests (Distinct)',
+          value: data.summary.distinct_registered_guests,
+        },
         { label: 'Matching Bookings', value: data.summary.total_bookings },
         { label: 'Total Occupants (Supporting Statistic)', value: data.summary.total_occupants },
       ],
@@ -240,10 +260,7 @@ export async function generateRoomInventoryReport(event) {
     const activeDays = data.daily_distribution.filter((d) => d.distinct_guests > 0);
     buildTable(
       'report-summary-table',
-      [
-        { label: 'Check-in Date' },
-        { label: 'Distinct Registered Guests', numeric: true },
-      ],
+      [{ label: 'Check-in Date' }, { label: 'Distinct Registered Guests', numeric: true }],
       activeDays.map((d) => [d.date, d.distinct_guests])
     );
 
@@ -373,10 +390,7 @@ export async function generateRoomServiceReport(event) {
     const nonZeroDays = data.daily_distribution.filter((d) => d.request_count > 0);
     buildTable(
       'report-summary-table',
-      [
-        { label: 'Request Date' },
-        { label: 'Number of Requests', numeric: true },
-      ],
+      [{ label: 'Request Date' }, { label: 'Number of Requests', numeric: true }],
       nonZeroDays.map((d) => [d.date, d.request_count])
     );
 
@@ -561,7 +575,10 @@ export async function generateGuestBillingReport(event) {
       'Guest Billing Report',
       `Room Type: ${roomType} | Year: ${year} (Grouped by Date Issued)`,
       [
-        { label: 'Applicable Bills (Non-NULL Incidentals)', value: data.summary.applicable_bill_count },
+        {
+          label: 'Applicable Bills (Non-NULL Incidentals)',
+          value: data.summary.applicable_bill_count,
+        },
         {
           label: 'Overall Average Incidental Charges',
           value:
@@ -688,32 +705,14 @@ function fillSelectPreservingValue(selectEl, items, placeholder) {
   }
 }
 
-export function initReports() {
-  const buttons = document.querySelectorAll('.report-selector .btn-mode');
-  const forms = {
-    'room-inventory': document.getElementById('report-form-room-inventory'),
-    'room-service': document.getElementById('report-form-room-service'),
-    'booking-record': document.getElementById('report-form-booking-record'),
-    'guest-billing': document.getElementById('report-form-guest-billing'),
-  };
+export function selectReport(selected) {
+  currentSelectedReport = selected;
+  reportRequestCounter++;
+  setReportMessage('', '');
+  clearReportOutput();
+}
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const selected = btn.dataset.report;
-      currentSelectedReport = selected;
-      reportRequestCounter++;
-      setReportMessage('', '');
-      clearReportOutput();
-
-      buttons.forEach((b) => b.classList.toggle('active', b === btn));
-      Object.entries(forms).forEach(([key, formEl]) => {
-        formEl.classList.toggle('hidden', key !== selected);
-      });
-    });
-  });
-
-  forms['room-inventory'].addEventListener('submit', generateRoomInventoryReport);
-  forms['room-service'].addEventListener('submit', generateRoomServiceReport);
-  forms['booking-record'].addEventListener('submit', generateBookingReport);
-  forms['guest-billing'].addEventListener('submit', generateGuestBillingReport);
+export function cleanupReports() {
+  reportRequestCounter++;
+  destroyActiveChart();
 }
