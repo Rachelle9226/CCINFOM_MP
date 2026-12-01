@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local report data and generated backend files
+/backend/dummy-data.sql
+/backend/target/
+*.class
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
