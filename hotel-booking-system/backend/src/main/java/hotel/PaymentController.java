@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+// Controller for payment endpoints: looking up unpaid bills and recording payments
 public class PaymentController implements HttpHandler {
     private final BillingRepository billingRepository;
     private final BillingService billingService;
@@ -19,6 +20,7 @@ public class PaymentController implements HttpHandler {
         this.billingService = new BillingService(database);
     }
 
+    // Routes GET and POST transaction requests and turns exceptions into JSON HTTP responses
     public void handle(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
         String method = exchange.getRequestMethod();
@@ -30,6 +32,7 @@ public class PaymentController implements HttpHandler {
                 }
                 JsonResponse.send(exchange, 200, Map.of("bills", this.billingRepository.findOutstandingByEmail(email)));
             } else if (path.equals("/api/transactions/pay-bill") && method.equals("POST")) {
+                // Parse and validate request fields, then apply the payment to the bill
                 JsonNode body = RequestValidation.readObject(exchange);
                 int billingId = RequestValidation.positiveInteger(body, "billing_id");
                 BigDecimal amount = RequestValidation.nonnegativeMoney(body, "payment_amount");
@@ -46,6 +49,7 @@ public class PaymentController implements HttpHandler {
         } catch (IllegalArgumentException exception) {
             JsonResponse.send(exchange, 400, Map.of("error", exception.getMessage()));
         } catch (SQLException exception) {
+            // Log SQL state internally and return a generic 503 error to the client
             System.err.println("Unable to process payment: " + exception.getSQLState());
             JsonResponse.send(exchange, 503, Map.of("error", "Unable to process payment."));
         }
