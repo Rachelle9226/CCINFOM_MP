@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.NoSuchElementException;
 
+// Handles creating guest bills in the database inside a transaction
 public class BillCreationService {
     private final Database database;
 
@@ -16,9 +17,11 @@ public class BillCreationService {
         this.database = database;
     }
 
+    // Calculates the room charge, checks payment rules, and inserts the bill
     public void createBill(int bookingCode, BigDecimal incidentals, BigDecimal amountPaid,
                            String paymentMethod, String requestedStatus, LocalDate dateIssued, LocalDate datePaid) throws SQLException {
         try (Connection connection = this.database.openConnection()) {
+            // Turn off auto-commit so we can roll back if anything fails
             connection.setAutoCommit(false);
             try {
                 BigDecimal roomCharge;
@@ -41,6 +44,7 @@ public class BillCreationService {
                 }
                 if (amountPaid.compareTo(total) > 0) throw new IllegalArgumentException("Amount paid cannot exceed the amount due.");
                 if (amountPaid.signum() > 0 && paymentMethod == null) throw new IllegalArgumentException("Payment method is required when an amount has been paid.");
+                // Figure out the real billing status from how much was paid
                 String status = total.compareTo(amountPaid) == 0 ? "Paid" : amountPaid.signum() > 0 ? "Partially Paid" : "Unpaid";
                 if (!status.equals(requestedStatus)) throw new IllegalArgumentException("Billing status does not match the amount paid.");
                 if (datePaid != null && !status.equals("Paid")) throw new IllegalArgumentException("Date paid applies only when the bill is fully paid.");
@@ -59,6 +63,7 @@ public class BillCreationService {
                 }
                 connection.commit();
             } catch (SQLException | RuntimeException exception) {
+                // Undo partial changes if an error happens
                 connection.rollback();
                 throw exception;
             }
