@@ -1,3 +1,4 @@
+// the tabs tell App which section to display
 export default function Sidebar({ activeTab, onSelect }) {
   return (
     <header className="topbar" aria-label="Main Navigation">

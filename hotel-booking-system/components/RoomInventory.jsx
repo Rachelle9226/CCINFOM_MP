@@ -9,6 +9,7 @@ import {
   switchMode,
 } from '../script.js';
 
+// only one room form is visible at a time
 function RoomInventory() {
   const [mode, setMode] = useState('create');
 

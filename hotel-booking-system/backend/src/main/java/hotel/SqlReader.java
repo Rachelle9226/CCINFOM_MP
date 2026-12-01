@@ -20,10 +20,12 @@ public class SqlReader {
         this.database = database;
     }
 
+    // turn query results into a list of row maps
     public List<Map<String, Object>> read(String sql, List<Object> parameters) throws SQLException {
         List<Map<String, Object>> records = new ArrayList<>();
         try (Connection connection = this.database.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
+            // JDBC placeholders start at 1, but list indexes start at 0
             for (int index = 0; index < parameters.size(); index++) {
                 statement.setObject(index + 1, parameters.get(index));
             }
@@ -34,6 +36,7 @@ public class SqlReader {
                     for (int index = 1; index <= columns.getColumnCount(); index++) {
                         String name = columns.getColumnLabel(index).toLowerCase(Locale.ROOT);
                         Object value = results.getObject(index);
+                        // convert dates to text for the frontend
                         if (value instanceof Timestamp timestamp) {
                             value = timestamp.toLocalDateTime().toString();
                         } else if (value instanceof Date date) {

@@ -1,6 +1,7 @@
 import { populateReportDropdowns } from './reports.js';
 import { apiRequest, createRecord, updateRecord, deleteRecord } from './ApiClient.js';
 
+// keep loaded records for the tables and dropdown choices
 let allRooms = [];
 let visibleRooms = [];
 let allRoomServices = [];
@@ -17,6 +18,7 @@ const activeModes = {
   'guest-billing': 'create',
 };
 
+// track forms that are still submitting
 const busyForms = new Set();
 let bookingCreateAvailReqId = 0;
 let txBookAvailReqId = 0;
@@ -25,6 +27,7 @@ let payBillSearchReqId = 0;
 let foundOutstandingBills = [];
 let foundCancelServices = [];
 
+// treat blank input as no value instead of saving spaces
 function emptyToNull(value) {
   if (value === null || value === undefined) return null;
   const trimmed = String(value).trim();
@@ -87,6 +90,7 @@ function createTextCell(value, isNumeric = false, isStatus = false) {
   return td;
 }
 
+// block another submit from this form until the current one finishes
 async function runWithSubmitGuard(formEl, messageId, actionFn) {
   if (busyForms.has(formEl.id)) return;
   busyForms.add(formEl.id);
@@ -114,6 +118,7 @@ function populateSuggestions(listId, items) {
   }
 }
 
+// rebuild the choices and keep the selection if it still exists
 function populateSelectOptions(selectEl, items, placeholder, getValue, getLabel) {
   const previous = selectEl.value;
   selectEl.replaceChildren();
@@ -134,6 +139,7 @@ function populateSelectOptions(selectEl, items, placeholder, getValue, getLabel)
   }
 }
 
+// refresh rooms and the room choices used by other forms
 async function loadRooms(filterRoomType = '') {
   const query = filterRoomType ? `?room_type=${encodeURIComponent(filterRoomType)}` : '';
   const data = await apiRequest(`/api/rooms${query}`);
@@ -293,6 +299,7 @@ function validateRoomPayload(payload, requireRoomNum) {
   return null;
 }
 
+// reload service records and their dropdown choices
 async function loadRoomServices(filterRequestType = '') {
   const query = filterRequestType ? `?request_type=${encodeURIComponent(filterRequestType)}` : '';
   const data = await apiRequest(`/api/room-services${query}`);
@@ -408,6 +415,7 @@ function populateServiceDeletePreview(serviceId) {
   preview.textContent = `Confirm deletion of Service #${s.request_id} (${s.request_type}, Status: ${s.request_status}, Fee: ${s.request_fee === null ? 'NULL' : formatMoney(s.request_fee)}) for Booking #${s.booking_code} / Room ${s.room_num}.`;
 }
 
+// normal tab loading gets all bookings without date bounds
 async function loadBookings(startDate = '', endDate = '') {
   const params = new URLSearchParams();
   if (startDate) params.set('start_date', startDate);
@@ -453,6 +461,7 @@ async function loadBookings(startDate = '', endDate = '') {
   renderBookingsTable();
 }
 
+// services need a bill; bill creation lists bookings without one
 function populateBillRelatedBookings() {
   const billedCodes = new Set(allBills.map((bill) => String(bill.booking_code)));
   const label = (booking) =>
@@ -473,6 +482,7 @@ function populateBillRelatedBookings() {
   );
 }
 
+// row clicks fill the update form or delete preview
 function renderBookingsTable() {
   const tbody = document.getElementById('booking-table-body');
   tbody.replaceChildren();
@@ -561,6 +571,7 @@ function populateBookingDeletePreview(bookingCode) {
   preview.textContent = `Confirm deletion of Booking #${b.booking_code} for ${b.first_name} ${b.last_name} (Room ${b.room_num}, Check-in: ${b.date_check_in}, Check-out: ${b.date_check_out ?? 'NULL'}). Bookings referenced by room service or guest billing cannot be deleted.`;
 }
 
+// shared room search for the two booking forms
 async function refreshAvailableRoomsDropdown(prefix, isTransactionForm) {
   const roomType = document.getElementById(`${prefix}-room-type`).value;
   const numOccupants = document.getElementById(`${prefix}-occupants`).value;
@@ -639,6 +650,7 @@ async function refreshAvailableRoomsDropdown(prefix, isTransactionForm) {
   }
 }
 
+// the prefix tells us which booking form's inputs to read
 async function bookRoom(prefix, radioName, messageId) {
   const firstName = emptyToNull(document.getElementById(`${prefix}-first-name`).value);
   const lastName = emptyToNull(document.getElementById(`${prefix}-last-name`).value);
@@ -697,6 +709,7 @@ async function bookRoom(prefix, radioName, messageId) {
   return true;
 }
 
+// refresh bills and the booking choices that depend on them
 async function loadBills(filterStatus = '') {
   const query = filterStatus ? `?billing_status=${encodeURIComponent(filterStatus)}` : '';
   const data = await apiRequest(`/api/bills${query}`);
@@ -803,6 +816,7 @@ function selectBillForActiveMode(billingId) {
   renderBillsTable();
 }
 
+// show the estimated bill values before submitting
 function updateBillCalculatedPreview(prefix, booking, fixedRoomCharge = null) {
   const roomChargeEl = document.getElementById(`${prefix}-room-charge`);
   const amountDueEl = document.getElementById(`${prefix}-amount-due`);
@@ -873,6 +887,7 @@ function populateBillDeletePreview(billingId) {
   preview.textContent = `Confirm deletion of Payment Code #${bill.billing_id} (Booking #${bill.booking_code}, Guest: ${bill.guest_name}, Amount Due: ${bill.amount_due === null ? 'Pending' : formatMoney(bill.amount_due)}, Balance: ${bill.balance === null ? 'Pending' : formatMoney(bill.balance)}).`;
 }
 
+// look up outstanding bills using the guest's email
 async function searchBillsForPayment(event) {
   event.preventDefault();
   const email = emptyToNull(document.getElementById('tx-pay-email').value);
@@ -951,6 +966,7 @@ function selectOutstandingBillForPayment(billingId) {
   submitForm.classList.remove('hidden');
 }
 
+// send the payment and reload the balance
 async function payBill(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -1012,6 +1028,7 @@ async function payBill(event) {
   });
 }
 
+// load requests for the selected room before cancelling one
 async function loadRoomServicesForCancel(roomNum) {
   const reqSelect = document.getElementById('tx-cs-request-select');
   const detailsBox = document.getElementById('tx-cs-details');
@@ -1139,6 +1156,7 @@ function syncReportDropdowns() {
   populateReportDropdowns(roomTypes, requestTypes);
 }
 
+// switch between create, update and delete forms
 export function switchMode(section, mode) {
   activeModes[section] = mode;
 
@@ -1178,6 +1196,7 @@ export function switchMode(section, mode) {
   cfg.render();
 }
 
+// refresh the records needed by the selected tab
 export async function activateTab(tabName) {
   try {
     if (tabName === 'room-inventory') {
@@ -1378,6 +1397,7 @@ export const handleServiceDeleteFormSubmit = (e) => {
 };
 
 
+// stop the page reload and use the shared booking helper
 export const handleBookingCreateFormSubmit = (e) => {
   e.preventDefault();
   const form = e.currentTarget;
@@ -1395,6 +1415,7 @@ export const handleBuSelectChange = (e) => {
   renderBookingsTable();
 };
 
+// the form sends PUT, but the current booking controller returns 404
 export const handleBookingUpdateFormSubmit = (e) => {
   e.preventDefault();
   const form = e.currentTarget;
@@ -1444,6 +1465,7 @@ export const handleBdSelectChange = (e) => {
   renderBookingsTable();
 };
 
+// booking DELETE is not implemented by the current backend yet
 export const handleBookingDeleteFormSubmit = (e) => {
   e.preventDefault();
   const form = e.currentTarget;
@@ -1638,6 +1660,7 @@ export const handleTxCsDiscardClick = () => {
   loadRoomServicesForCancel('');
 };
 
+// reset the form and hide the previous confirmation preview
 export function discardForm(event) {
   const formId = event.currentTarget.dataset.discard;
   const form = document.getElementById(formId);
@@ -1662,6 +1685,7 @@ export function refreshTransactionAvailability() {
   return refreshAvailableRoomsDropdown('tx-br', true);
 }
 
+// check the database before loading the tab records
 export async function initApp() {
   const noteEl = document.getElementById('connection-status');
   try {

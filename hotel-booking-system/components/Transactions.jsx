@@ -14,6 +14,7 @@ import {
   refreshTransactionAvailability,
 } from '../script.js';
 
+// booking, payment and service cancellation forms are grouped here
 function Transactions() {
   return (
     <>

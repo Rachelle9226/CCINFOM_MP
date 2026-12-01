@@ -15,6 +15,7 @@ const MONTH_NAMES = [
   'December',
 ];
 
+// keep one chart so the old one can be removed before drawing again
 let activeReportChart = null;
 let currentSelectedReport = 'room-inventory';
 let reportRequestCounter = 0;
@@ -50,6 +51,7 @@ function clearReportOutput() {
   document.getElementById('report-output').classList.add('hidden');
 }
 
+// build the report headers and rows from the returned results
 function buildTable(tableId, headers, rows) {
   const table = document.getElementById(tableId);
   const thead = table.querySelector('thead');
@@ -98,6 +100,7 @@ function buildTable(tableId, headers, rows) {
   }
 }
 
+// common heading, totals and empty-result message for the reports
 function renderReportShell(title, paramsText, stats, noteText, isEmpty) {
   const output = document.getElementById('report-output');
   output.classList.remove('hidden');
@@ -138,6 +141,7 @@ function renderReportShell(title, paramsText, stats, noteText, isEmpty) {
   }
 }
 
+// use the same brown and gold palette as the page
 function renderChart(config) {
   destroyActiveChart();
   Chart.defaults.font.family = 'Arial, sans-serif';
@@ -154,6 +158,7 @@ function renderChart(config) {
   activeReportChart = new Chart(ctx, config);
 }
 
+// request the report calculations from the backend
 async function fetchReportJson(url) {
   const response = await fetch(url);
   const data = await response.json();
@@ -163,6 +168,7 @@ async function fetchReportJson(url) {
   return data;
 }
 
+// guest counts for the selected room type and check-in month
 export async function generateRoomInventoryReport(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -296,6 +302,7 @@ export async function generateRoomInventoryReport(event) {
   }
 }
 
+// foreign guests' requests within the selected date range
 export async function generateRoomServiceReport(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -428,6 +435,7 @@ export async function generateRoomServiceReport(event) {
   }
 }
 
+// yearly booking counts and percentages by room type
 export async function generateBookingReport(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -539,6 +547,7 @@ export async function generateBookingReport(event) {
   }
 }
 
+// monthly incidental-fee averages for the selected room type and year
 export async function generateGuestBillingReport(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -674,6 +683,7 @@ export async function generateGuestBillingReport(event) {
   }
 }
 
+// use the database's room and request types for the choices
 export function populateReportDropdowns(roomTypes, requestTypes) {
   const rep1RoomType = document.getElementById('rep1-room-type');
   const rep4RoomType = document.getElementById('rep4-room-type');
@@ -705,6 +715,7 @@ function fillSelectPreservingValue(selectEl, items, placeholder) {
   }
 }
 
+// clear the previous result when changing reports
 export function selectReport(selected) {
   currentSelectedReport = selected;
   reportRequestCounter++;

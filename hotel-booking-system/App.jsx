@@ -12,11 +12,13 @@ import Transactions from './components/Transactions.jsx';
 export default function App() {
   const [activeTab, setActiveTab] = useState('room-inventory');
 
+  // load the initial data once the controls are on screen
   useEffect(() => {
     initApp();
     return cleanupReports;
   }, []);
 
+  // change the visible tab and refresh its records
   function selectTab(tab) {
     setActiveTab(tab);
     activateTab(tab);

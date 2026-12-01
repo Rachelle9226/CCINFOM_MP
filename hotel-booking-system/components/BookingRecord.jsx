@@ -10,6 +10,7 @@ import {
   switchMode,
 } from '../script.js';
 
+// create, update and delete share the booking table below
 function BookingRecord() {
   const [mode, setMode] = useState('create');
 

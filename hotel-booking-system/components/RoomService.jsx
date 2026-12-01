@@ -9,6 +9,7 @@ import {
   switchMode,
 } from '../script.js';
 
+// these forms use the service handlers from script.js
 function RoomService() {
   const [mode, setMode] = useState('create');
 

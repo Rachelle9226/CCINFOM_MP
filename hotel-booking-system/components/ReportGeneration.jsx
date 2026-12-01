@@ -10,6 +10,7 @@ import {
 function ReportGeneration() {
   const [report, setReport] = useState('room-inventory');
 
+  // change the report form and clear the last output
   function changeReport(value) {
     setReport(value);
     selectReport(value);

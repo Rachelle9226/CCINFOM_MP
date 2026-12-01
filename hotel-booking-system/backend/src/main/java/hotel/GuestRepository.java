@@ -9,6 +9,7 @@ import java.sql.Statement;
 public class GuestRepository {
     public int findOrCreate(Connection connection, String firstName, String lastName, String contactNumber,
             String email, String nationality) throws SQLException {
+        // reuse an existing guest ID without replacing their profile
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT guest_id FROM guest_profile WHERE email = ?")) {
             statement.setString(1, email);
@@ -16,6 +17,7 @@ public class GuestRepository {
                 if (results.next()) return results.getInt("guest_id");
             }
         }
+        // no matching email, so create the guest on the booking's connection
         String sql = "INSERT INTO guest_profile (first_name, last_name, contact_num, email, nationality) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, firstName);

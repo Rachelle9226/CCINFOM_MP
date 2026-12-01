@@ -14,6 +14,7 @@ import {
   switchMode,
 } from '../script.js';
 
+// switch between bill forms without leaving the tab
 function GuestBilling() {
   const [mode, setMode] = useState('create');
 
