@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+// Builds a monthly and overall report of incidental charges for a room type and year
 public class BillingReport {
     private final SqlReader reader;
 
@@ -20,6 +21,7 @@ public class BillingReport {
         this.reader = new SqlReader(database);
     }
 
+    // Queries bills for the given room type and year, then groups stats by month
     public Map<String, Object> generate(String roomType, int year) throws SQLException {
         String sql = "SELECT bill.billing_id, bill.booking_code, b.room_num, r.room_type, bill.incidental_fees, bill.date_issued "
                 + "FROM guest_billing bill JOIN booking_record b ON b.booking_code = bill.booking_code "
@@ -30,6 +32,7 @@ public class BillingReport {
         BigDecimal total = BigDecimal.ZERO;
         int count = 0;
         List<Map<String, Object>> monthly = new ArrayList<>();
+        // Loop through months 1 to 12 so every month shows up even with zero bills
         for (int month = 1; month <= 12; month++) {
             BigDecimal monthTotal = BigDecimal.ZERO;
             int monthCount = 0;
@@ -46,6 +49,7 @@ public class BillingReport {
             item.put("month_name", Month.of(month).getDisplayName(TextStyle.FULL, Locale.ENGLISH));
             item.put("bill_count", monthCount);
             item.put("total_incidental_charges", monthTotal);
+            // Avoid dividing by zero by returning null when a month has no counted bills
             item.put("average_incidental_charges", monthCount == 0 ? null : monthTotal.divide(BigDecimal.valueOf(monthCount), 2, RoundingMode.HALF_UP));
             monthly.add(item);
             total = total.add(monthTotal);
