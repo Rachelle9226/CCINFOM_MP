@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
 
+// Applies a payment to a bill inside a database transaction
 public class BillingService {
     private final Database database;
 
@@ -14,6 +15,7 @@ public class BillingService {
         this.database = database;
     }
 
+    // Locks the bill, checks the payment amount, and updates the paid total and status
     public void applyPayment(int billingId, BigDecimal payment, String method) throws SQLException {
         if (payment.signum() <= 0) {
             throw new IllegalArgumentException("Payment amount must be greater than zero.");
@@ -22,6 +24,7 @@ public class BillingService {
             connection.setAutoCommit(false);
             try {
                 BigDecimal balance;
+                // Lock the bill row so two payments can't read the same balance at once
                 try (PreparedStatement select = connection.prepareStatement(
                         "SELECT balance FROM guest_billing WHERE billing_id = ? FOR UPDATE")) {
                     select.setInt(1, billingId);
@@ -47,6 +50,7 @@ public class BillingService {
                 connection.commit();
             } catch (SQLException | RuntimeException exception) {
                 connection.rollback();
+                // Roll back changes if an exception happens mid-transaction
                 throw exception;
             }
         }
