@@ -11,10 +11,12 @@ import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+// Handles HTTP requests for /api/bills endpoints
 public class BillController implements HttpHandler {
     private final BillingRepository repository;
     private final BillCreationService billCreation;
-
+    
+    // Initializes data access and bill creation dependencies from the shared database
     public BillController(Database database) {
         this.repository = new BillingRepository(database);
         this.billCreation = new BillCreationService(database);
