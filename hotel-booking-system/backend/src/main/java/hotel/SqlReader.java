@@ -7,6 +7,8 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,6 +43,10 @@ public class SqlReader {
                             value = timestamp.toLocalDateTime().toString();
                         } else if (value instanceof Date date) {
                             value = date.toLocalDate().toString();
+                        } else if (value instanceof LocalDateTime dateTime) {
+                            value = dateTime.toString();
+                        } else if (value instanceof LocalDate date) {
+                            value = date.toString();
                         } else if (value != null && name.equalsIgnoreCase("room_num")) {
                             value = value.toString();
                         }
